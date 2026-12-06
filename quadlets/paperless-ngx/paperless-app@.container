@@ -1,0 +1,36 @@
+[Unit]
+Requires=paperless-broker@.container
+After=paperless-broker@.container
+
+[Container]
+ContainerName=%i-paperless-app
+Image=ghcr.io/paperless-ngx/paperless-ngx:latest
+AutoUpdate=registry
+
+UserNS=auto:size=65536
+NoNewPrivileges=true
+
+#Network=paperless@.network
+Network=caddy.network
+
+Environment=PAPERLESS_REDIS="unix:///run/valkey/valkey.sock"
+Environment=PAPERLESS_CONSUMER_POLLING=7200
+Environment=PAPERLESS_OCR_LANGUAGE=eng+ori+hin
+Environment=PAPERLESS_OCR_LANGUAGES="ori hin"
+Environment=PAPERLESS_TIME_ZONE="Asia/Kolkata"
+Environment=PAPERLESS_URL="https://%i"
+Secret=%i-paperless-secret-key,type=env,target=PAPERLESS_SECRET_KEY
+
+
+Volume=paperless-data@.volume:/usr/src/paperless/data:Z,idmap
+Volume=paperless-media@.volume:/usr/src/paperless/media:Z,idmap
+Volume=paperless-export@.volume:/usr/src/paperless/export:Z,idmap
+Volume=paperless-consume@.volume:/usr/src/paperless/consume:Z,idmap
+Volume=paperless-socket@.volume:/run/valkey:z,ro,idmap
+
+[Service]
+Restart=on-failure
+ExecStartPre=/usr/bin/sh -c 'openssl rand -hex 32 | tr -d "\n" | podman secret create --ignore %i-paperless-secret-key -'
+
+[Install]
+WantedBy=multi-user.target default.target

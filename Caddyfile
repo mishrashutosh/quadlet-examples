@@ -1,0 +1,31 @@
+# wordpress
+wp1.example.com, wp2.example.com {
+    root /srv/{host}-wp-app/_data
+    encode
+
+    php_fastcgi {host}-wp-app:9000 {
+        root /var/www/html
+    }
+
+    file_server {
+        precompressed
+    }
+}
+
+# freshrss
+freshrss.example.com {
+	encode
+	reverse_proxy systemd-{host}:80
+}
+
+# privatebin
+pvbin.example.com {
+    encode
+	reverse_proxy systemd-{host}:8080
+}
+
+# paperless-ngx
+paperless.example.com {
+    encode
+    reverse_proxy {host}-paperless-app:8000
+}

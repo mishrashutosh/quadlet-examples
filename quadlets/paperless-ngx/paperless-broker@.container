@@ -1,0 +1,18 @@
+[Container]
+ContainerName=%i-paperless-broker
+Image=docker.io/valkey/valkey:9
+AutoUpdate=registry
+
+UserNS=auto
+NoNewPrivileges=true
+ReadOnly=true
+
+#Exec=/usr/local/etc/valkey/valkey.conf
+
+Environment=VALKEY_EXTRA_FLAGS="--port 0 --unixsocket /run/valkey/valkey.sock --unixsocketperm 777"
+
+#Network=paperless@.network
+
+Volume=paperless-broker@.volume:/data:Z,idmap
+#Volume=/etc/valkey:/usr/local/etc/valkey:z,idmap
+Volume=paperless-socket@.volume:/run/valkey:z,idmap
