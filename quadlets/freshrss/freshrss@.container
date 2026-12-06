@@ -8,5 +8,8 @@ Network=caddy.network
 Environment=CRON_MIN=10,40
 Volume=freshrss@.volume:/var/www/FreshRSS/data:Z,idmap
 
+[Service]
+Restart=on-failure
+
 [Install]
 WantedBy=multi-user.target
